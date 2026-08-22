@@ -42,11 +42,13 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html {
       scroll-behavior: smooth;
       font-size: 16px;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
@@ -55,7 +57,14 @@
       font-family: var(--font-body);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Fast touch responsiveness */
+    a, button, label, summary, .btn, .gallery-item {
+      touch-action: manipulation;
     }
 
     ::selection {
@@ -78,6 +87,7 @@
       max-width: 100%;
       height: auto;
       display: block;
+      content-visibility: auto;
     }
 
     .container {
@@ -408,9 +418,14 @@
       flex-shrink: 0;
     }
 
-    /* Section General Styles */
+    /* Section General Styles & Performance Isolation */
     .section-padding {
       padding: 85px 0;
+    }
+
+    #o-nas, #baza, #galeria, #faq, #kontakt, .site-footer {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 350px;
     }
 
     .section-header {
@@ -705,18 +720,30 @@
       display: block;
       border: 2px solid #ffffff;
       background: #e5dac0;
+      contain: paint;
     }
 
     .gallery-item img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.4s ease, filter 0.3s ease;
     }
 
-    .gallery-item:hover img {
-      transform: scale(1.05);
-      filter: brightness(1.03);
+    @media (hover: hover) and (pointer: fine) {
+      .gallery-item img {
+        transition: transform 0.35s ease, filter 0.25s ease;
+      }
+      .gallery-item:hover img {
+        transform: scale(1.04);
+        filter: brightness(1.02);
+      }
+      .about-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+      }
+      .base-feature-card:hover {
+        transform: translateY(-3px);
+      }
     }
 
     /* Pure CSS Lightbox via :target */
@@ -732,6 +759,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      contain: layout paint;
     }
 
     .lightbox-modal:target {
@@ -977,6 +1005,8 @@
       right: 22px;
       z-index: 99;
       display: none;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
     .floating-call-btn {
@@ -989,14 +1019,15 @@
       border-radius: 100px;
       font-weight: 800;
       font-size: 0.95rem;
-      box-shadow: 0 8px 24px rgba(226, 128, 58, 0.5);
+      box-shadow: 0 8px 24px rgba(226, 128, 58, 0.45);
       border: 2px solid rgba(255, 255, 255, 0.4);
-      transition: transform 0.2s, background 0.2s;
+      transition: transform 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
     }
 
-    .floating-call-btn:hover {
+    .floating-call-btn:active {
+      transform: scale(0.95);
       background-color: var(--orange-hover);
-      transform: scale(1.03);
     }
 
     /* Responsive Styles */
@@ -1005,7 +1036,7 @@
         grid-template-columns: 1fr;
       }
       .about-image-main {
-        height: 380px;
+        height: 360px;
       }
       .floating-call {
         display: block;
@@ -1016,6 +1047,13 @@
       .top-bar {
         display: none;
       }
+      .site-header {
+        background: #fdf9ee;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        transform: translateZ(0);
+        will-change: transform;
+      }
       .nav-menu {
         display: none;
       }
@@ -1025,7 +1063,7 @@
         justify-content: center;
       }
       
-      /* Dimmed backdrop when mobile menu is open */
+      /* Solid performance-friendly dimmed backdrop without GPU-heavy blur */
       .nav-backdrop {
         display: block;
         position: fixed;
@@ -1033,14 +1071,13 @@
         left: 0;
         width: 100vw;
         height: 100vh;
-        background: rgba(18, 38, 50, 0.65);
-        backdrop-filter: blur(3px);
-        -webkit-backdrop-filter: blur(3px);
+        background: rgba(18, 38, 50, 0.72);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.35s ease, visibility 0.35s ease;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
         z-index: 998;
+        will-change: opacity, visibility;
       }
       .nav-toggle-input:checked ~ .nav-backdrop {
         opacity: 1;
@@ -1048,7 +1085,7 @@
         pointer-events: auto;
       }
 
-      /* Animated Mobile Dropdown Drawer */
+      /* Hardware Accelerated Mobile Dropdown Drawer */
       .nav-menu-mobile {
         display: flex;
         position: fixed;
@@ -1058,61 +1095,62 @@
         background: var(--navy-dark);
         color: #ffffff;
         flex-direction: column;
-        padding: 22px 20px 28px 20px;
-        gap: 12px;
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+        padding: 20px 20px 26px 20px;
+        gap: 10px;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
         border-bottom: 3px solid var(--orange-accent);
         z-index: 999;
         
-        /* Smooth Entrance / Exit Animations */
-        transform: translateY(-24px);
+        /* Fast 60fps GPU entrance */
+        transform: translate3d(0, -18px, 0);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+        will-change: transform, opacity;
+        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.28s ease;
       }
 
       .nav-toggle-input:checked ~ .nav-menu-mobile {
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
       }
 
       .nav-menu-mobile a {
-        font-size: 1.08rem;
+        font-size: 1.05rem;
         font-weight: 700;
         color: #f2ead4;
         padding: 10px 4px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        transform: translateX(-14px);
+        transform: translate3d(-10px, 0, 0);
         opacity: 0;
-        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, color 0.2s ease, padding-left 0.2s ease;
+        will-change: transform, opacity;
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, color 0.15s ease;
       }
 
-      .nav-menu-mobile a:hover {
+      .nav-menu-mobile a:active {
         color: var(--orange-accent);
-        padding-left: 6px;
       }
 
       .nav-toggle-input:checked ~ .nav-menu-mobile a {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
         opacity: 1;
       }
 
-      /* Staggered entrance animation for links */
-      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(1) { transition-delay: 0.05s; }
-      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(2) { transition-delay: 0.10s; }
-      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(3) { transition-delay: 0.15s; }
-      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(4) { transition-delay: 0.20s; }
-      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(5) { transition-delay: 0.25s; }
-      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(6) { transition-delay: 0.30s; }
+      /* Snappy staggered entrance */
+      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(1) { transition-delay: 0.03s; }
+      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(2) { transition-delay: 0.06s; }
+      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(3) { transition-delay: 0.09s; }
+      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(4) { transition-delay: 0.12s; }
+      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(5) { transition-delay: 0.15s; }
+      .nav-toggle-input:checked ~ .nav-menu-mobile a:nth-child(6) { transition-delay: 0.18s; }
 
       .section-padding {
-        padding: 55px 0;
+        padding: 50px 0;
       }
       .hero-section {
-        padding: 60px 0 80px 0;
+        padding: 55px 0 70px 0;
       }
       .contact-card-main {
         padding: 24px;
@@ -1148,7 +1186,7 @@
 
     <div class="container nav-inner">
       <a href="#" class="brand-logo">
-        <img src="https://i.ibb.co/WNmg6C4p/512412570-122097434852928621-2885500096972365843-n.jpg" alt="Kajfan Logo" width="48" height="48">
+        <img src="https://i.ibb.co/WNmg6C4p/512412570-122097434852928621-2885500096972365843-n.jpg" alt="Kajfan Logo" width="48" height="48" decoding="async" fetchpriority="high">
         <div>
           <span class="brand-text-name">Kajfan</span>
           <span class="brand-text-sub">Kajaki Widawka &amp; Warta</span>
@@ -1201,7 +1239,7 @@
 
   <!-- Hero Section -->
   <section class="hero-section">
-    <img src="https://i.ibb.co/kVXCGVLV/513902341-122097435056928621-244592787389527336-n.jpg" alt="Spływ kajakowy rzeką Widawką" class="hero-bg">
+    <img src="https://i.ibb.co/kVXCGVLV/513902341-122097435056928621-244592787389527336-n.jpg" alt="Spływ kajakowy rzeką Widawką" class="hero-bg" decoding="async" fetchpriority="high">
     <div class="hero-gradient"></div>
 
     <div class="container hero-content">
@@ -1255,7 +1293,7 @@
     <div class="container">
       <div class="about-grid">
         <div class="about-image-wrapper">
-          <img src="https://i.ibb.co/XrdQNyVf/514331750-122097451010928621-8677320074822326536-n.jpg" alt="Kajaki Kajfan na rzece Widawce" class="about-image-main" loading="lazy">
+          <img src="https://i.ibb.co/XrdQNyVf/514331750-122097451010928621-8677320074822326536-n.jpg" alt="Kajaki Kajfan na rzece Widawce" class="about-image-main" loading="lazy" decoding="async">
           <div class="about-badge-floating">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2803a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M2 17h20M2 7h20"/></svg>
             <div>
@@ -1381,39 +1419,39 @@
 
       <div class="gallery-grid" style="margin-top: 36px;">
         <a href="#photo1" class="gallery-item" aria-label="Powiększ zdjęcie 1">
-          <img src="https://i.ibb.co/XrdQNyVf/514331750-122097451010928621-8677320074822326536-n.jpg" alt="Spływ kajakowy rzeką Widawką" loading="lazy">
+          <img src="https://i.ibb.co/XrdQNyVf/514331750-122097451010928621-8677320074822326536-n.jpg" alt="Spływ kajakowy rzeką Widawką" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo2" class="gallery-item" aria-label="Powiększ zdjęcie 2">
-          <img src="https://i.ibb.co/svThv4tc/512017533-122097451172928621-7357187890313349502-n.jpg" alt="Flota kajaków Kajfan" loading="lazy">
+          <img src="https://i.ibb.co/svThv4tc/512017533-122097451172928621-7357187890313349502-n.jpg" alt="Flota kajaków Kajfan" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo3" class="gallery-item" aria-label="Powiększ zdjęcie 3">
-          <img src="https://i.ibb.co/JD0G1fQ/511195458-122097451184928621-6713809912781007693-n.jpg" alt="Kajakarze na rzece Widawce" loading="lazy">
+          <img src="https://i.ibb.co/JD0G1fQ/511195458-122097451184928621-6713809912781007693-n.jpg" alt="Kajakarze na rzece Widawce" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo4" class="gallery-item" aria-label="Powiększ zdjęcie 4">
-          <img src="https://i.ibb.co/KxL0Gqpx/514222114-122097451208928621-2280153400225431142-n.jpg" alt="Przyroda rzeki Widawki" loading="lazy">
+          <img src="https://i.ibb.co/KxL0Gqpx/514222114-122097451208928621-2280153400225431142-n.jpg" alt="Przyroda rzeki Widawki" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo5" class="gallery-item" aria-label="Powiększ zdjęcie 5">
-          <img src="https://i.ibb.co/tNDCYXL/512329041-122097469028928621-3870248221904233673-n.jpg" alt="Piaszczyste brzegi rzeki" loading="lazy">
+          <img src="https://i.ibb.co/tNDCYXL/512329041-122097469028928621-3870248221904233673-n.jpg" alt="Piaszczyste brzegi rzeki" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo6" class="gallery-item" aria-label="Powiększ zdjęcie 6">
-          <img src="https://i.ibb.co/b5N2tcQd/513850092-122099291180928621-8370378024598734191-n.jpg" alt="Wspólny spływ ze znajomymi" loading="lazy">
+          <img src="https://i.ibb.co/b5N2tcQd/513850092-122099291180928621-8370378024598734191-n.jpg" alt="Wspólny spływ ze znajomymi" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo7" class="gallery-item" aria-label="Powiększ zdjęcie 7">
-          <img src="https://i.ibb.co/qMMCnNNW/514142925-122099291192928621-7600447030049005436-n.jpg" alt="Przystanek na trasie spływu" loading="lazy">
+          <img src="https://i.ibb.co/qMMCnNNW/514142925-122099291192928621-7600447030049005436-n.jpg" alt="Przystanek na trasie spływu" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo8" class="gallery-item" aria-label="Powiększ zdjęcie 8">
-          <img src="https://i.ibb.co/xqkbX7hn/511798985-122099291240928621-1232846311892515358-n.jpg" alt="Słoneczny dzień na kajakach" loading="lazy">
+          <img src="https://i.ibb.co/xqkbX7hn/511798985-122099291240928621-1232846311892515358-n.jpg" alt="Słoneczny dzień na kajakach" loading="lazy" decoding="async">
         </a>
 
         <a href="#photo9" class="gallery-item" aria-label="Powiększ zdjęcie 9">
-          <img src="https://i.ibb.co/9kd7XjTX/514268273-122099291228928621-8270109052155731561-n.jpg" alt="Przystań kajakowa" loading="lazy">
+          <img src="https://i.ibb.co/9kd7XjTX/514268273-122099291228928621-8270109052155731561-n.jpg" alt="Przystań kajakowa" loading="lazy" decoding="async">
         </a>
       </div>
     </div>
@@ -1424,7 +1462,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/XrdQNyVf/514331750-122097451010928621-8677320074822326536-n.jpg" alt="Spływ kajakowy rzeką Widawką" class="lightbox-img">
+      <img src="https://i.ibb.co/XrdQNyVf/514331750-122097451010928621-8677320074822326536-n.jpg" alt="Spływ kajakowy rzeką Widawką" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1432,7 +1470,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/svThv4tc/512017533-122097451172928621-7357187890313349502-n.jpg" alt="Flota kajaków Kajfan" class="lightbox-img">
+      <img src="https://i.ibb.co/svThv4tc/512017533-122097451172928621-7357187890313349502-n.jpg" alt="Flota kajaków Kajfan" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1440,7 +1478,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/JD0G1fQ/511195458-122097451184928621-6713809912781007693-n.jpg" alt="Kajakarze na wodzie" class="lightbox-img">
+      <img src="https://i.ibb.co/JD0G1fQ/511195458-122097451184928621-6713809912781007693-n.jpg" alt="Kajakarze na wodzie" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1448,7 +1486,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/KxL0Gqpx/514222114-122097451208928621-2280153400225431142-n.jpg" alt="Natura i dzika przyroda" class="lightbox-img">
+      <img src="https://i.ibb.co/KxL0Gqpx/514222114-122097451208928621-2280153400225431142-n.jpg" alt="Natura i dzika przyroda" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1456,7 +1494,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/tNDCYXL/512329041-122097469028928621-3870248221904233673-n.jpg" alt="Relaks na piaszczystej łasze" class="lightbox-img">
+      <img src="https://i.ibb.co/tNDCYXL/512329041-122097469028928621-3870248221904233673-n.jpg" alt="Relaks na piaszczystej łasze" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1464,7 +1502,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/b5N2tcQd/513850092-122099291180928621-8370378024598734191-n.jpg" alt="Wspólny spływ" class="lightbox-img">
+      <img src="https://i.ibb.co/b5N2tcQd/513850092-122099291180928621-8370378024598734191-n.jpg" alt="Wspólny spływ" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1472,7 +1510,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/qMMCnNNW/514142925-122099291192928621-7600447030049005436-n.jpg" alt="Przystanek na trasie" class="lightbox-img">
+      <img src="https://i.ibb.co/qMMCnNNW/514142925-122099291192928621-7600447030049005436-n.jpg" alt="Przystanek na trasie" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1480,7 +1518,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/xqkbX7hn/511798985-122099291240928621-1232846311892515358-n.jpg" alt="Wiosłowanie w słońcu" class="lightbox-img">
+      <img src="https://i.ibb.co/xqkbX7hn/511798985-122099291240928621-1232846311892515358-n.jpg" alt="Wiosłowanie w słońcu" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1488,7 +1526,7 @@
     <a href="#galeria" class="lightbox-backdrop-link"></a>
     <div class="lightbox-content">
       <a href="#galeria" class="lightbox-close-btn" aria-label="Zamknij">&times;</a>
-      <img src="https://i.ibb.co/9kd7XjTX/514268273-122099291228928621-8270109052155731561-n.jpg" alt="Przystań i brzeg rzeki" class="lightbox-img">
+      <img src="https://i.ibb.co/9kd7XjTX/514268273-122099291228928621-8270109052155731561-n.jpg" alt="Przystań i brzeg rzeki" class="lightbox-img" loading="lazy" decoding="async">
     </div>
   </div>
 
@@ -1674,7 +1712,7 @@
       <div class="footer-grid">
         <div>
           <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
-            <img src="https://i.ibb.co/WNmg6C4p/512412570-122097434852928621-2885500096972365843-n.jpg" alt="Logo Kajfan" width="46" height="46" style="border-radius: 50%; border: 2px solid var(--orange-accent);">
+            <img src="https://i.ibb.co/WNmg6C4p/512412570-122097434852928621-2885500096972365843-n.jpg" alt="Logo Kajfan" width="46" height="46" loading="lazy" decoding="async" style="border-radius: 50%; border: 2px solid var(--orange-accent);">
             <div>
               <span style="font-size: 1.3rem; font-weight: 800; color: #ffffff;">Kajfan</span>
               <span style="display: block; font-size: 0.72rem; color: #7ee0dc; text-transform: uppercase; font-weight: 700;">Spływy Widawka &amp; Warta</span>
