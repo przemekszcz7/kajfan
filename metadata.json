@@ -1,0 +1,6 @@
+{
+  "name": "Spływy Kajakowe Kajfan",
+  "description": "Wypożyczalnia kajaków i spływy rzeką Widawką i Wartą w Restarzewie Cmentarnym (Widawa). Komfortowy transport busem, relaks i pole na ognisko.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
